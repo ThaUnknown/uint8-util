@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import * as crypto from 'node:crypto'
 import { describe, it } from 'node:test'
 
+import base32Encode from 'base32-encode'
+
 import * as browserMod from '../src/browser.js'
 import * as nodeMod from '../src/node.js'
 
@@ -713,6 +715,55 @@ describe('Node: arr2base / base2arr', () => {
   })
 })
 
+// ------- arr2base32 / base322arr -------
+
+// RFC 4648 section 10 test vectors
+const base32Vectors = [
+  ['', ''],
+  ['f', 'MY======'],
+  ['fo', 'MZXQ===='],
+  ['foo', 'MZXW6==='],
+  ['foob', 'MZXW6YQ='],
+  ['fooba', 'MZXW6YTB'],
+  ['foobar', 'MZXW6YTBOI======']
+] as const
+
+for (const [label, mod] of [['Node', nodeMod], ['Browser', browserMod]] as const) {
+  describe(`${label}: arr2base32 / base322arr`, () => {
+    it('RFC 4648 test vectors', () => {
+      for (const [text, base32] of base32Vectors) {
+        assert.equal(mod.arr2base32(Buffer.from(text)), base32)
+        assert.equal(Buffer.from(mod.base322arr(base32)).toString(), text)
+      }
+    })
+
+    it('roundtrip lengths around the group size and the 128 byte threshold', () => {
+      for (const len of [1, 2, 3, 4, 5, 6, 9, 10, 11, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 1000, 4097]) {
+        const arr = randArr(len)
+        const base32 = mod.arr2base32(arr)
+        assert.equal(base32, base32Encode(arr, 'RFC4648'), `len=${len}`)
+        assert.deepEqual([...mod.base322arr(base32)], [...arr], `len=${len}`)
+      }
+    })
+
+    it('encodes a subarray with a byteOffset', () => {
+      const arr = randArr(300)
+      const view = arr.subarray(3, 290)
+      assert.equal(mod.arr2base32(view), base32Encode(view, 'RFC4648'))
+      assert.equal(mod.arr2base32(arr.subarray(3, 20)), base32Encode(arr.subarray(3, 20), 'RFC4648'))
+    })
+
+    it('decodes lowercase input', () => {
+      assert.equal(Buffer.from(mod.base322arr('mzxw6ytboi======')).toString(), 'foobar')
+    })
+
+    it('decodes input without padding', () => {
+      assert.equal(Buffer.from(mod.base322arr('MZXW6YTBOI')).toString(), 'foobar')
+      assert.equal(Buffer.from(mod.base322arr('MY')).toString(), 'f')
+    })
+  })
+}
+
 // ------- hex2bin / bin2hex (Node) -------
 
 describe('Node: hex2bin / bin2hex', () => {
@@ -1184,14 +1235,14 @@ describe('shared: compare (browser)', () => {
 
 describe('exports', () => {
   it('node module exports all expected functions', () => {
-    const expected = ['arr2text', 'text2arr', 'arr2base', 'base2arr', 'hex2bin', 'bin2hex', 'hash', 'randomBytes', 'arr2hex', 'hex2arr', 'concat', 'equal', 'compare', 'xor', 'or', 'and'] as const
+    const expected = ['arr2text', 'text2arr', 'arr2base', 'base2arr', 'hex2bin', 'bin2hex', 'hash', 'randomBytes', 'arr2hex', 'hex2arr', 'arr2base32', 'base322arr', 'concat', 'equal', 'compare', 'xor', 'or', 'and'] as const
     for (const name of expected) {
       assert.ok(name in nodeMod, `${name} missing from node module`)
     }
   })
 
   it('browser module exports all expected functions', () => {
-    const expected = ['arr2text', 'text2arr', 'arr2base', 'base2arr', 'hex2bin', 'bin2hex', 'hash', 'randomBytes', 'arr2hex', 'hex2arr', 'concat', 'equal', 'compare', 'xor', 'or', 'and'] as const
+    const expected = ['arr2text', 'text2arr', 'arr2base', 'base2arr', 'hex2bin', 'bin2hex', 'hash', 'randomBytes', 'arr2hex', 'hex2arr', 'arr2base32', 'base322arr', 'concat', 'equal', 'compare', 'xor', 'or', 'and'] as const
     for (const name of expected) {
       assert.ok(name in browserMod, `${name} missing from browser module`)
     }

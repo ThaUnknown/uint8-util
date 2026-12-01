@@ -1,3 +1,4 @@
+import { benchArr2base32, benchBase322arr } from './base32.ts'
 import { benchArr2base, benchBase2arr } from './base64.ts'
 import { benchBitwise } from './bitwise.ts'
 // import { benchConcat } from './concat.ts'
@@ -16,6 +17,8 @@ const suites = [
   // benchText2arr,
   // benchArr2base,
   // benchBase2arr
+  // benchArr2base32,
+  // benchBase322arr
   // benchEqual
   // benchCompare
   benchBitwise

@@ -92,3 +92,5 @@ export function and (a: ByteArray, b: ByteArray) {
   for (let i = 0; i < length; i++) a[i]! &= b[i]!
   return a
 }
+
+export * from './base32.js'

@@ -13,6 +13,7 @@
     "test/**/*.ts",
     "src/node.ts",
     "src/browser.ts",
-    "src/util.ts"
+    "src/util.ts",
+    "src/base32.ts"
   ]
 }
